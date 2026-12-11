@@ -21,7 +21,7 @@
 html {
   scroll-behavior: smooth;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -29,7 +29,7 @@ body {
   background-color: var(--surface-bg);
   color: var(--brand-dark);
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .font-mono {
@@ -263,6 +263,14 @@ body {
   border-radius: 50%;
   background-color: #16a34a;
   display: inline-block;
+}
+
+.veg-badge.non-veg {
+  color: #b91c1c;
+}
+
+.veg-badge.non-veg .veg-dot {
+  background-color: #dc2626;
 }
 
 .stock-badge {

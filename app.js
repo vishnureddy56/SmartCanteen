@@ -372,7 +372,7 @@ const initializeApp = async () => {
   // Initialize Bootstrap Modal instance
   const modalEl = document.getElementById("receiptModal");
   if (modalEl) {
-    receiptModalInstance = new bootstrap.Modal(modalEl);
+    receiptModalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
   }
 
   renderAll();
@@ -1050,6 +1050,7 @@ const renderMenu = () => {
 
       const fallbackIcon = getFallbackIconClass(item);
       const hasImage = Boolean(item.image);
+      const isVeg = item.isVeg !== false;
 
       return `
         <div class="col-12 col-sm-6">
@@ -1067,8 +1068,8 @@ const renderMenu = () => {
                 <span class="fw-bold small">${escapeHTML(item.name)}</span>
                 <span class="x-small opacity-75">${escapeHTML(item.category || "Canteen Special")}</span>
               </div>
-              <span class="veg-badge">
-                <span class="veg-dot"></span>Pure Veg
+              <span class="veg-badge ${isVeg ? "" : "non-veg"}">
+                <span class="veg-dot"></span>${isVeg ? "Pure Veg" : "Non-Veg"}
               </span>
               <span class="stock-badge ${statusBadgeClass}">
                 ${statusText}
@@ -1442,4 +1443,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Reset Demo Data
   document.getElementById("btn-reset-demo")?.addEventListener("click", handleResetDemoData);
+
+  // Update active nav link and collapse mobile menu on navigation
+  const navCollapseEl = document.getElementById("mainNavbar");
+  const navLinks = document.querySelectorAll("#mainNavbar .nav-link");
+  navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      navLinks.forEach((item) => item.classList.remove("active"));
+      link.classList.add("active");
+
+      if (navCollapseEl && navCollapseEl.classList.contains("show")) {
+        bootstrap.Collapse.getOrCreateInstance(navCollapseEl).hide();
+      }
+    });
+  });
 });
