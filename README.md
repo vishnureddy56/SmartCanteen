@@ -62,30 +62,28 @@ Clean MVC-style backend architecture:
 
 ```text
 Smart-Canteen-System/
-├── index.html                                # Phase 1 UI + Phase 2 Manage Menu & Audit modals
-├── style.css                                 # Custom CSS3, responsive & @media print styles
-├── app.js                                    # Vanilla ES6+ client connected to /api/v1/*
-├── menu.json                                 # Initial menu seed reference
-├── server.js                                 # Express app entry point & graceful shutdown
+├── frontend/
+│   ├── index.html                            # Phase 1 UI + Phase 2 Manage Menu & Audit modals
+│   ├── style.css                             # Custom CSS3, responsive & @media print styles
+│   ├── app.js                                # Vanilla ES6+ client connected to /api/v1/*
+│   ├── menu.json                             # Initial menu seed reference
+│   └── assets/images/                        # Food item images
+├── backend/
+│   ├── server.js                             # Express app entry point & graceful shutdown
+│   ├── config/                               # constants.js, db.js
+│   ├── controllers/                          # Request/response handlers
+│   ├── middleware/                           # idempotency, requestLogger, notFound, errorHandler
+│   ├── models/                               # Item, Order, Coupon, AuditLog, IdempotencyKey
+│   ├── routes/                               # /api/v1/* route definitions
+│   ├── scripts/seed.js                       # Database reset & initial seed script
+│   ├── services/                             # Business logic, transactions, aggregation
+│   └── utils/                                # AppError, asyncHandler, currency, orderIdGenerator
 ├── package.json                              # Dependencies & npm scripts (start, dev, seed)
 ├── .env.example                              # Environment variable template
 ├── .gitignore                                # Ignores node_modules/ and .env
 ├── Smart-Canteen-Phase2.postman_collection.json
 ├── PRESENTATION_8_SLIDES.md
-├── assets/images/                            # Food item images
-├── screenshots/                              # Responsive UI screenshots
-└── server/
-    ├── config/
-    │   ├── constants.js                      # Billing & status constants
-    │   └── db.js                             # MongoDB Atlas connection & listeners
-    ├── controllers/                          # Request/response handlers
-    ├── middleware/                           # idempotency, requestLogger, notFound, errorHandler
-    ├── models/                               # Item, Order, Coupon, AuditLog, IdempotencyKey
-    ├── routes/                               # /api/v1/* route definitions
-    ├── scripts/
-    │   └── seed.js                           # Database reset & initial seed script
-    ├── services/                             # Business logic, transactions, aggregation
-    └── utils/                                # AppError, asyncHandler, currency, orderIdGenerator
+└── screenshots/                              # Responsive UI screenshots
 ```
 
 ---

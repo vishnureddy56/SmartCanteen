@@ -39,7 +39,7 @@ const runSeed = async () => {
     IdempotencyKey.deleteMany({})
   ]);
 
-  const menuPath = path.join(ROOT_DIR, "menu.json");
+  const menuPath = path.join(ROOT_DIR, "frontend", "menu.json");
   const rawJson = await fs.readFile(menuPath, "utf-8");
   const menuItems = JSON.parse(rawJson);
 
