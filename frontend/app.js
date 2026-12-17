@@ -1058,6 +1058,59 @@ const renderManageMenuModal = () => {
     .join("");
 };
 
+const updateComboQuantity = (delta) => {
+  if (delta > 0) {
+    handleAddComboPair();
+    return;
+  }
+  const biryani = getCartItem(BILLING_CONFIG.COMBO_ITEMS.BIRYANI_ID);
+  const tea = getCartItem(BILLING_CONFIG.COMBO_ITEMS.TEA_ID);
+  if (!biryani || !tea) return;
+
+  const decItem = (item, amount) => {
+    const next = item.quantity - amount;
+    if (next <= 0) {
+      appState.cart = appState.cart.filter((c) => c.id !== item.id);
+    } else {
+      item.quantity = next;
+    }
+  };
+
+  decItem(biryani, 1);
+  decItem(tea, 1);
+  validateCouponAndComboAfterCartChange();
+  persistCartState();
+  renderAll();
+};
+
+const removeComboPairs = () => {
+  const { comboQuantity } = calculateComboAndSubtotalPaise();
+  if (comboQuantity <= 0) return;
+
+  const biryani = getCartItem(BILLING_CONFIG.COMBO_ITEMS.BIRYANI_ID);
+  const tea = getCartItem(BILLING_CONFIG.COMBO_ITEMS.TEA_ID);
+
+  if (biryani) {
+    if (biryani.quantity <= comboQuantity) {
+      appState.cart = appState.cart.filter((c) => c.id !== biryani.id);
+    } else {
+      biryani.quantity -= comboQuantity;
+    }
+  }
+  if (tea) {
+    if (tea.quantity <= comboQuantity) {
+      appState.cart = appState.cart.filter((c) => c.id !== tea.id);
+    } else {
+      tea.quantity -= comboQuantity;
+    }
+  }
+
+  validateCouponAndComboAfterCartChange();
+  persistCartState();
+  renderAll();
+  showToast("Combo Removed", "Smart Combo removed from cart.", "info");
+};
+
 const renderCart = () => {
   const container = document.getElementById("cart-items-container");
   const navBadge = document.getElementById("nav-cart-badge");
@@ -1082,60 +1135,117 @@ const renderCart = () => {
 
   if (clearBtn) clearBtn.classList.remove("d-none");
 
+  const { comboQuantity } = calculateComboAndSubtotalPaise();
+  const biryaniMenu = getMenuItem(BILLING_CONFIG.COMBO_ITEMS.BIRYANI_ID);
+  const teaMenu = getMenuItem(BILLING_CONFIG.COMBO_ITEMS.TEA_ID);
+  const biryaniInCart = getCartItem(BILLING_CONFIG.COMBO_ITEMS.BIRYANI_ID)?.quantity || 0;
+  const teaInCart = getCartItem(BILLING_CONFIG.COMBO_ITEMS.TEA_ID)?.quantity || 0;
+  const canAddAnotherCombo =
+    Boolean(biryaniMenu && teaMenu) &&
+    biryaniInCart + 1 <= biryaniMenu.stock &&
+    teaInCart + 1 <= teaMenu.stock;
+
+  const comboCardHTML =
+    comboQuantity > 0
+      ? `
+        <div class="cart-item-row border-warning bg-warning-subtle bg-opacity-25">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <div class="fw-bold small">
+                Smart Combo (Veg Biryani + Tea)
+                <span class="badge text-bg-warning ms-1">COMBO</span>
+              </div>
+              <div class="text-muted x-small">${formatINR(paiseToRupees(BILLING_CONFIG.COMBO_FIXED_PRICE_PAISE))} each</div>
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-danger p-0 combo-remove-btn"
+              title="Remove combo"
+              aria-label="Remove Smart Combo"
+            >
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="qty-control-group">
+              <button type="button" class="combo-dec-btn" aria-label="Decrease combo quantity">&minus;</button>
+              <span>${comboQuantity}</span>
+              <button type="button" class="combo-inc-btn" ${!canAddAnotherCombo ? "disabled" : ""} aria-label="Increase combo quantity">+</button>
+            </div>
+            <span class="fw-bold font-mono small">${formatINR(
+              comboQuantity * paiseToRupees(BILLING_CONFIG.COMBO_FIXED_PRICE_PAISE)
+            )}</span>
+          </div>
+        </div>
+      `
+      : "";
+
+  const individualCardsHTML = appState.cart
+    .map((cartItem) => {
+      const isComboPart =
+        cartItem.id === BILLING_CONFIG.COMBO_ITEMS.BIRYANI_ID ||
+        cartItem.id === BILLING_CONFIG.COMBO_ITEMS.TEA_ID;
+      const displayQty = isComboPart ? cartItem.quantity - comboQuantity : cartItem.quantity;
+
+      if (displayQty <= 0) return "";
+
+      const menuItem = getMenuItem(cartItem.id);
+      const maxStock = menuItem ? menuItem.stock : cartItem.quantity;
+      const lineTotal = roundCurrency(cartItem.price * displayQty);
+
+      return `
+        <div class="cart-item-row">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <div class="fw-bold small">${escapeHTML(cartItem.name)}</div>
+              <div class="text-muted x-small">${formatINR(cartItem.price)} each</div>
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-danger p-0 remove-cart-btn"
+              data-item-id="${escapeHTML(cartItem.id)}"
+              data-remove-qty="${displayQty}"
+              title="Remove item"
+              aria-label="Remove ${escapeHTML(cartItem.name)}"
+            >
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="qty-control-group">
+              <button
+                type="button"
+                class="qty-dec-btn"
+                data-item-id="${escapeHTML(cartItem.id)}"
+                aria-label="Decrease quantity"
+              >
+                &minus;
+              </button>
+              <span>${displayQty}</span>
+              <button
+                type="button"
+                class="qty-inc-btn"
+                data-item-id="${escapeHTML(cartItem.id)}"
+                ${cartItem.quantity >= maxStock ? "disabled" : ""}
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+
+            <span class="fw-bold font-mono small">${formatINR(lineTotal)}</span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
   container.innerHTML = `
     <div class="d-flex flex-column gap-2">
-      ${appState.cart
-        .map((cartItem) => {
-          const menuItem = getMenuItem(cartItem.id);
-          const maxStock = menuItem ? menuItem.stock : cartItem.quantity;
-          const lineTotal = roundCurrency(cartItem.price * cartItem.quantity);
-
-          return `
-            <div class="cart-item-row">
-              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                <div>
-                  <div class="fw-bold small">${escapeHTML(cartItem.name)}</div>
-                  <div class="text-muted x-small">${formatINR(cartItem.price)} each</div>
-                </div>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-link text-danger p-0 remove-cart-btn"
-                  data-item-id="${escapeHTML(cartItem.id)}"
-                  title="Remove item"
-                  aria-label="Remove ${escapeHTML(cartItem.name)}"
-                >
-                  <i class="bi bi-trash3"></i>
-                </button>
-              </div>
-
-              <div class="d-flex justify-content-between align-items-center">
-                <div class="qty-control-group">
-                  <button
-                    type="button"
-                    class="qty-dec-btn"
-                    data-item-id="${escapeHTML(cartItem.id)}"
-                    aria-label="Decrease quantity"
-                  >
-                    &minus;
-                  </button>
-                  <span>${cartItem.quantity}</span>
-                  <button
-                    type="button"
-                    class="qty-inc-btn"
-                    data-item-id="${escapeHTML(cartItem.id)}"
-                    ${cartItem.quantity >= maxStock ? "disabled" : ""}
-                    aria-label="Increase quantity"
-                  >
-                    +
-                  </button>
-                </div>
-
-                <span class="fw-bold font-mono small">${formatINR(lineTotal)}</span>
-              </div>
-            </div>
-          `;
-        })
-        .join("")}
+      ${comboCardHTML}
+      ${individualCardsHTML}
     </div>
   `;
 };
@@ -1404,6 +1514,18 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("cart-items-container")?.addEventListener("click", (event) => {
+    if (event.target.closest(".combo-inc-btn")) {
+      updateComboQuantity(1);
+      return;
+    }
+    if (event.target.closest(".combo-dec-btn")) {
+      updateComboQuantity(-1);
+      return;
+    }
+    if (event.target.closest(".combo-remove-btn")) {
+      removeComboPairs();
+      return;
+    }
     const incBtn = event.target.closest(".qty-inc-btn");
     if (incBtn) {
       updateCartQuantity(incBtn.dataset.itemId, 1);
@@ -1416,7 +1538,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const removeBtn = event.target.closest(".remove-cart-btn");
     if (removeBtn) {
-      removeFromCart(removeBtn.dataset.itemId);
+      const removeQty = Number(removeBtn.dataset.removeQty);
+      if (Number.isInteger(removeQty) && removeQty > 0) {
+        updateCartQuantity(removeBtn.dataset.itemId, -removeQty);
+      } else {
+        removeFromCart(removeBtn.dataset.itemId);
+      }
     }
   });
 
