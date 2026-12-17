@@ -1,0 +1,169 @@
+{
+  "info": {
+    "name": "Smart Canteen Phase 2 API",
+    "_postman_id": "smart-canteen-phase2-v1",
+    "description": "Complete Postman collection for Smart Canteen Ordering & Billing System (Phase 2) — /api/v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "ORD-20261217-000000",
+      "type": "string"
+    },
+    {
+      "key": "itemId",
+      "value": "veg-biryani",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"ok\",\n    \"timestamp\": \"2026-12-17T06:00:00.000Z\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Items - List Active Items",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/items"
+      }
+    },
+    {
+      "name": "Items - Get Single Item",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "Items - Create Item",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "create-samosa-001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Samosa\",\n  \"category\": \"Snacks\",\n  \"description\": \"Crispy pastry stuffed with spiced potatoes\",\n  \"pricePaise\": 2000,\n  \"stock\": 25,\n  \"isVeg\": true\n}"
+        },
+        "url": "{{baseUrl}}/items"
+      }
+    },
+    {
+      "name": "Items - Update Price or Stock",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pricePaise\": 1200\n}"
+        },
+        "url": "{{baseUrl}}/items/tea"
+      }
+    },
+    {
+      "name": "Items - Soft Delete Item",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/items/samosa"
+      }
+    },
+    {
+      "name": "Orders - Place Order 1 (Auto Combo + HCL10)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "order-sample-1" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    { \"itemId\": \"veg-biryani\", \"quantity\": 2 },\n    { \"itemId\": \"masala-dosa\", \"quantity\": 2 },\n    { \"itemId\": \"tea\", \"quantity\": 4 }\n  ],\n  \"couponCode\": \"HCL10\"\n}"
+        },
+        "url": "{{baseUrl}}/orders"
+      }
+    },
+    {
+      "name": "Orders - Place Order 2 (No Coupon)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "order-sample-2" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    { \"itemId\": \"masala-dosa\", \"quantity\": 1 },\n    { \"itemId\": \"tea\", \"quantity\": 3 }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/orders"
+      }
+    },
+    {
+      "name": "Orders - List Order History",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders"
+      }
+    },
+    {
+      "name": "Orders - Cancel Order",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Idempotency-Key", "value": "cancel-order-1" }],
+        "url": "{{baseUrl}}/orders/{{orderId}}/cancel"
+      }
+    },
+    {
+      "name": "Reports - Sales Report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reports/sales"
+      }
+    },
+    {
+      "name": "Migration - Import Phase 1 Data",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "import-phase1-001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"menu\": [\n    { \"id\": \"veg-biryani\", \"name\": \"Veg Biryani\", \"price\": 120, \"stock\": 10 }\n  ],\n  \"orders\": []\n}"
+        },
+        "url": "{{baseUrl}}/import"
+      }
+    },
+    {
+      "name": "Audit Logs - Query by Record ID",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/auditlogs?recordId=",
+          "host": ["{{baseUrl}}"],
+          "path": ["auditlogs"],
+          "query": [{ "key": "recordId", "value": "" }]
+        }
+      }
+    }
+  ]
+}
