@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Canteen Ordering &amp; Billing System | GCET</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap 5 CSS & Bootstrap Icons -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="sticky-top app-navbar no-print">
+    <nav class="navbar navbar-expand-lg">
+      <div class="container-xl">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#dashboard-section">
+          <span class="brand-icon">
+            <i class="bi bi-cup-hot-fill"></i>
+          </span>
+          <div>
+            <span class="brand-title d-block">Smart Canteen</span>
+            <span class="brand-subtitle d-none d-sm-block">GCET Ordering &amp; Billing</span>
+          </div>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 order-lg-3">
+          <button
+            type="button"
+            id="btn-open-manage-menu"
+            class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1"
+            data-bs-toggle="modal"
+            data-bs-target="#manageMenuModal"
+            title="Add, restock, or edit menu items"
+          >
+            <i class="bi bi-sliders"></i>
+            <span class="d-none d-md-inline">Manage Menu</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-audit-logs"
+            class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1"
+            title="View database audit trail"
+          >
+            <i class="bi bi-journal-text"></i>
+            <span class="d-none d-md-inline">Audit Logs</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-reset-demo"
+            class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1"
+            title="Clear local cart and refresh live data from MongoDB"
+          >
+            <i class="bi bi-arrow-clockwise"></i>
+            <span class="d-none d-md-inline">Refresh Data</span>
+          </button>
+
+          <button
+            class="navbar-toggler border-0 shadow-none"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <i class="bi bi-list fs-4"></i>
+          </button>
+        </div>
+
+        <div class="collapse navbar-collapse order-lg-2" id="mainNavbar">
+          <ul class="navbar-nav mx-auto gap-1 gap-lg-2 my-2 my-lg-0">
+            <li class="nav-item">
+              <a class="nav-link active" href="#dashboard-section">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#menu-section">
+                <i class="bi bi-grid-fill me-1"></i>Menu
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#cart-billing-section">
+                <i class="bi bi-cart3 me-1"></i>Cart &amp; Billing
+                <span id="nav-cart-badge" class="badge rounded-pill bg-primary ms-1">0</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#sales-report-section">
+                <i class="bi bi-bar-chart-line-fill me-1"></i>Sales Report
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#order-history-section">
+                <i class="bi bi-clock-history me-1"></i>Order History
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container position-fixed top-0 end-0 p-3 no-print" id="toast-container" style="z-index: 1090;"></div>
+
+  <!-- Main Application Content -->
+  <main class="container-xl py-4 no-print">
+    <!-- 1. Dashboard Overview Section -->
+    <section id="dashboard-section" class="mb-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+        <div>
+          <h1 class="h3 fw-bold mb-1">Canteen Dashboard</h1>
+          <p class="text-muted mb-0 small">
+            Geethanjali College of Engineering and Technology &bull; Team IT SQUAD
+          </p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span id="menu-source-badge" class="badge text-bg-light border px-3 py-2">
+            <i class="bi bi-database-check me-1 text-success"></i>Loading menu...
+          </span>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="row g-3">
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <span class="kpi-label">Total Orders</span>
+                <h2 class="kpi-value mt-1 mb-0" id="kpi-total-orders">0</h2>
+              </div>
+              <span class="kpi-icon kpi-icon-primary">
+                <i class="bi bi-receipt"></i>
+              </span>
+            </div>
+            <p class="kpi-subtext mb-0 mt-2">Completed transactions</p>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <span class="kpi-label">Total Revenue</span>
+                <h2 class="kpi-value mt-1 mb-0" id="kpi-total-revenue">₹0.00</h2>
+              </div>
+              <span class="kpi-icon kpi-icon-success">
+                <i class="bi bi-currency-rupee"></i>
+              </span>
+            </div>
+            <p class="kpi-subtext mb-0 mt-2">Inclusive of 5% GST</p>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <span class="kpi-label">Items Sold</span>
+                <h2 class="kpi-value mt-1 mb-0" id="kpi-items-sold">0</h2>
+              </div>
+              <span class="kpi-icon kpi-icon-warning">
+                <i class="bi bi-bag-check"></i>
+              </span>
+            </div>
+            <p class="kpi-subtext mb-0 mt-2">Total units served</p>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <span class="kpi-label">Remaining Stock</span>
+                <h2 class="kpi-value mt-1 mb-0" id="kpi-total-stock">0</h2>
+              </div>
+              <span class="kpi-icon kpi-icon-info">
+                <i class="bi bi-box-seam"></i>
+              </span>
+            </div>
+            <p class="kpi-subtext mb-0 mt-2" id="kpi-stock-status">Across all menu items</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Promotional Surprise Combo Banner -->
+    <section id="promo-banner-section" class="mb-4">
+      <div class="promo-banner p-3 p-md-4 rounded-4">
+        <div class="row align-items-center g-3">
+          <div class="col-12 col-lg-8">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-warning text-dark fw-bold px-2 py-1">
+                <i class="bi bi-stars me-1"></i>AUTOMATIC COMBO OFFER
+              </span>
+              <span class="badge bg-light text-dark fw-semibold">Fixed ₹115 / Pair</span>
+            </div>
+            <h2 class="h4 fw-bold text-white mb-1">
+              Smart Combo — Veg Biryani + Tea for just ₹115!
+            </h2>
+            <p class="text-white-50 mb-0 small">
+              Automatically applied as many times as possible (min of Veg Biryani &amp; Tea quantities), even if Tea price changes.
+            </p>
+          </div>
+          <div class="col-12 col-lg-4 d-flex flex-column flex-sm-row flex-lg-column align-items-stretch align-items-lg-end gap-2">
+            <button
+              type="button"
+              id="btn-toggle-combo"
+              class="btn btn-light fw-bold px-4 py-2 shadow-sm"
+            >
+              <i class="bi bi-plus-circle me-1"></i>Add Combo Pair to Cart
+            </button>
+            <small id="combo-status-hint" class="text-white-50 text-lg-end">
+              Adds 1 Veg Biryani &amp; 1 Tea (if in stock). Combo applies automatically.
+            </small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Food Menu & 3/4. Cart + Billing Split Layout -->
+    <div class="row g-4 mb-5 align-items-start">
+      <!-- Food Menu Column -->
+      <section id="menu-section" class="col-12 col-lg-7">
+        <div class="section-header d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h2 class="h4 fw-bold mb-0">Food Menu</h2>
+            <p class="text-muted small mb-0">Freshly prepared campus favorites</p>
+          </div>
+          <span class="badge rounded-pill text-bg-secondary" id="menu-count-badge">3 Items</span>
+        </div>
+
+        <!-- Menu Loading / Error / Grid -->
+        <div id="menu-loading" class="text-center py-5 d-none">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading menu...</span>
+          </div>
+          <p class="text-muted mt-2 mb-0">Fetching fresh menu items...</p>
+        </div>
+
+        <div id="menu-alert-area" class="mb-3"></div>
+
+        <div id="menu-grid" class="row g-3">
+          <!-- Menu cards rendered dynamically via app.js -->
+        </div>
+      </section>
+
+      <!-- Shopping Cart & Billing Column -->
+      <aside id="cart-billing-section" class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden sticky-billing">
+          <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-cart3 text-primary fs-5"></i>
+              <h2 class="h5 fw-bold mb-0">Shopping Cart &amp; Billing</h2>
+            </div>
+            <button
+              type="button"
+              id="btn-clear-cart"
+              class="btn btn-sm btn-outline-secondary d-none"
+            >
+              <i class="bi bi-trash3 me-1"></i>Clear
+            </button>
+          </div>
+
+          <div class="card-body p-4">
+            <!-- Cart Validation Alert -->
+            <div id="cart-feedback-area" class="mb-3 d-none"></div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="mb-4">
+              <!-- Cart items or empty state rendered dynamically -->
+            </div>
+
+            <!-- Automatic Combo Status inside Billing -->
+            <div class="combo-box p-3 rounded-3 mb-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="fw-semibold small d-block">
+                    <i class="bi bi-stars text-warning me-1"></i>Automatic Combo (₹115 / pair)
+                  </span>
+                  <span class="text-muted x-small">Veg Biryani + Tea applied automatically</span>
+                </div>
+                <span class="badge text-bg-warning" id="bill-combo-badge">0 Combos</span>
+              </div>
+              <div id="combo-feedback" class="small mt-2 d-none"></div>
+            </div>
+
+            <!-- Coupon Code Input -->
+            <div class="mb-4">
+              <label for="coupon-input" class="form-label fw-semibold small mb-1">
+                Promo Coupon Code
+              </label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="coupon-input"
+                  class="form-control text-uppercase"
+                  placeholder="Enter code (e.g. HCL10)"
+                  aria-label="Coupon code"
+                />
+                <button class="btn btn-dark fw-semibold" type="button" id="btn-apply-coupon">
+                  Apply
+                </button>
+                <button
+                  class="btn btn-outline-danger d-none"
+                  type="button"
+                  id="btn-remove-coupon"
+                  title="Remove applied coupon"
+                >
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+              <div class="form-text x-small">
+                Use <strong>HCL10</strong> for 10% off on orders of ₹300 or more.
+              </div>
+              <div id="coupon-feedback" class="small mt-1 d-none"></div>
+            </div>
+
+            <!-- Billing Breakdown -->
+            <div class="billing-summary p-3 rounded-3 mb-4">
+              <h3 class="h6 fw-bold text-uppercase text-muted mb-3">Bill Summary</h3>
+
+              <div class="d-flex justify-content-between mb-2 small text-success" id="bill-combo-row">
+                <span>Automatic Combo (<span id="bill-combo-qty">0</span> &times; ₹115)</span>
+                <span class="fw-semibold font-mono" id="bill-combo-discount">-₹0.00</span>
+              </div>
+
+              <div class="d-flex justify-content-between mb-2 small">
+                <span>Subtotal (after combo)</span>
+                <span class="fw-semibold font-mono" id="bill-subtotal">₹0.00</span>
+              </div>
+
+              <div class="d-flex justify-content-between mb-2 small text-success" id="bill-coupon-row">
+                <span>Coupon Discount (<span id="bill-coupon-label">None</span>)</span>
+                <span class="fw-semibold font-mono" id="bill-coupon-discount">-₹0.00</span>
+              </div>
+
+              <div class="d-flex justify-content-between mb-2 small border-top pt-2">
+                <span>Taxable Amount</span>
+                <span class="fw-semibold font-mono" id="bill-taxable">₹0.00</span>
+              </div>
+
+              <div class="d-flex justify-content-between mb-2 small">
+                <span>GST (5%)</span>
+                <span class="fw-semibold font-mono" id="bill-gst">₹0.00</span>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
+                <span class="fw-bold fs-6">Grand Total</span>
+                <span class="fw-extrabold fs-5 text-primary font-mono" id="bill-grand-total">₹0.00</span>
+              </div>
+            </div>
+
+            <!-- Place Order Button -->
+            <button
+              type="button"
+              id="btn-place-order"
+              class="btn btn-primary btn-lg w-100 fw-bold shadow-sm"
+            >
+              <i class="bi bi-check2-circle me-2"></i>Place Order &amp; Generate Bill
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 5. Sales Report Section -->
+    <section id="sales-report-section" class="mb-5">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+          <div>
+            <h2 class="h4 fw-bold mb-0">
+              <i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Sales Report
+            </h2>
+            <p class="text-muted small mb-0">Live MongoDB aggregation from confirmed orders</p>
+          </div>
+          <div class="top-seller-pill px-3 py-2 rounded-pill">
+            <span class="small text-muted me-1">Cancelled Orders:</span>
+            <strong class="text-danger font-mono" id="report-cancelled-orders">0</strong>
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+              <div class="report-stat p-3 rounded-3">
+                <span class="small text-muted d-block">Placed Orders</span>
+                <strong class="fs-4 font-mono" id="report-total-orders">0</strong>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="report-stat p-3 rounded-3">
+                <span class="small text-muted d-block">Total Quantity Sold</span>
+                <strong class="fs-4 font-mono" id="report-total-qty">0</strong>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="report-stat p-3 rounded-3">
+                <span class="small text-muted d-block">Total Revenue Collected (incl. GST)</span>
+                <strong class="fs-4 font-mono text-success" id="report-total-revenue">₹0.00</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Food Item</th>
+                  <th class="text-end">Unit Price</th>
+                  <th class="text-end">Quantity Sold</th>
+                </tr>
+              </thead>
+              <tbody id="sales-report-tbody">
+                <!-- Populated dynamically via app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Order History Section -->
+    <section id="order-history-section" class="mb-5">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+          <div>
+            <h2 class="h4 fw-bold mb-0">
+              <i class="bi bi-clock-history text-primary me-2"></i>Order History
+            </h2>
+            <p class="text-muted small mb-0">All completed and cancelled orders persisted in MongoDB</p>
+          </div>
+          <span class="badge rounded-pill text-bg-light border" id="history-count-badge">0 Orders</span>
+        </div>
+
+        <div class="card-body p-4">
+          <div id="order-history-empty" class="text-center py-4 text-muted">
+            <i class="bi bi-receipt-cutoff fs-1 d-block mb-2 opacity-50"></i>
+            <p class="mb-0">No orders placed yet. Add items to your cart and place an order to see it here.</p>
+          </div>
+
+          <div id="order-history-table-wrapper" class="table-responsive d-none">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date &amp; Time</th>
+                  <th>Purchased Items</th>
+                  <th class="text-end">Total Amount</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="order-history-tbody">
+                <!-- Populated dynamically via app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer py-4 border-top bg-white no-print">
+    <div class="container-xl">
+      <div class="row align-items-center gy-2">
+        <div class="col-12 col-md-6 text-center text-md-start">
+          <p class="mb-0 fw-semibold small">
+            Smart Canteen Ordering &amp; Billing System &bull; CSE Department, GCET
+          </p>
+          <p class="mb-0 text-muted x-small">
+            Team IT SQUAD: N.Vishnu Vardhan Reddy (23R11A6727), U.Nithin (23R11A6744), K.Reshma (23R11A66N4), V.Sahasra (23R11A6649)
+          </p>
+        </div>
+        <div class="col-12 col-md-6 text-center text-md-end">
+          <span class="text-muted x-small">
+            Built with HTML5, CSS3, Bootstrap 5 &amp; Vanilla ES6+ JavaScript
+          </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 7. Receipt Modal (Also used as Printable Receipt View) -->
+  <div
+    class="modal fade"
+    id="receiptModal"
+    tabindex="-1"
+    aria-labelledby="receiptModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-bottom no-print">
+          <h2 class="modal-title h5 fw-bold" id="receiptModalLabel">
+            <i class="bi bi-receipt text-primary me-2"></i>Order Receipt
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body p-4" id="printable-receipt">
+          <!-- Receipt content populated dynamically -->
+        </div>
+
+        <div class="modal-footer border-top no-print">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            Close
+          </button>
+          <button type="button" id="btn-print-receipt" class="btn btn-primary fw-semibold">
+            <i class="bi bi-printer me-1"></i>Print Receipt
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Manage Menu Modal (Phase 2 CRUD & Restock) -->
+  <div
+    class="modal fade no-print"
+    id="manageMenuModal"
+    tabindex="-1"
+    aria-labelledby="manageMenuModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-bottom">
+          <h2 class="modal-title h5 fw-bold" id="manageMenuModalLabel">
+            <i class="bi bi-sliders text-primary me-2"></i>Manage Menu &amp; Stock
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="add-item-form" class="row g-2 mb-4 p-3 rounded-3 bg-light border">
+            <div class="col-12">
+              <h3 class="h6 fw-bold mb-2">Add New Food Item</h3>
+            </div>
+            <div class="col-12 col-md-4">
+              <input type="text" id="new-item-name" class="form-control form-control-sm" placeholder="Item Name (e.g. Samosa)" required />
+            </div>
+            <div class="col-6 col-md-3">
+              <input type="text" id="new-item-category" class="form-control form-control-sm" placeholder="Category" value="Snacks" required />
+            </div>
+            <div class="col-6 col-md-2">
+              <input type="number" id="new-item-price" class="form-control form-control-sm" placeholder="Price (₹)" min="1" step="0.01" required />
+            </div>
+            <div class="col-6 col-md-2">
+              <input type="number" id="new-item-stock" class="form-control form-control-sm" placeholder="Stock" min="0" step="1" required />
+            </div>
+            <div class="col-6 col-md-1 d-grid">
+              <button type="submit" class="btn btn-primary btn-sm fw-semibold">Add</button>
+            </div>
+            <div class="col-12">
+              <input type="text" id="new-item-desc" class="form-control form-control-sm" placeholder="Short description (optional)" />
+            </div>
+          </form>
+
+          <h3 class="h6 fw-bold mb-2">Current Inventory</h3>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Item</th>
+                  <th style="width: 110px;">Price (₹)</th>
+                  <th style="width: 100px;">Stock</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="manage-menu-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Audit Logs Modal -->
+  <div
+    class="modal fade no-print"
+    id="auditLogsModal"
+    tabindex="-1"
+    aria-labelledby="auditLogsModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-bottom">
+          <h2 class="modal-title h5 fw-bold" id="auditLogsModalLabel">
+            <i class="bi bi-journal-text text-primary me-2"></i>Audit Logs
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="input-group input-group-sm mb-3" style="max-width: 420px;">
+            <input type="text" id="audit-filter-record" class="form-control" placeholder="Filter by Record ID (optional)" />
+            <button type="button" id="btn-filter-audit" class="btn btn-outline-primary">Filter</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Collection</th>
+                  <th>Action</th>
+                  <th>Record ID</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="audit-logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>

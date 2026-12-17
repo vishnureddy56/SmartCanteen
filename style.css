@@ -1,0 +1,407 @@
+/* ==========================================================================
+   Smart Canteen Ordering & Billing System - Stylesheet
+   Team IT SQUAD | Geethanjali College of Engineering and Technology
+   ========================================================================== */
+
+:root {
+  --brand-primary: #e85d04;
+  --brand-primary-dark: #c44900;
+  --brand-primary-soft: #fff3eb;
+  --brand-dark: #1e293b;
+  --surface-bg: #f8fafc;
+  --card-bg: #ffffff;
+  --border-color: #e2e8f0;
+  --text-muted: #64748b;
+  --success-soft: #dcfce7;
+  --warning-soft: #fef3c7;
+  --info-soft: #e0f2fe;
+}
+
+/* Base & Typography */
+html {
+  scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--surface-bg);
+  color: var(--brand-dark);
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.x-small {
+  font-size: 0.78rem;
+}
+
+.fw-extrabold {
+  font-weight: 800;
+}
+
+/* Override Bootstrap Primary Theme to Warm Canteen Accent */
+.btn-primary {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--brand-primary-dark);
+  border-color: var(--brand-primary-dark);
+}
+
+.text-primary {
+  color: var(--brand-primary) !important;
+}
+
+.bg-primary {
+  background-color: var(--brand-primary) !important;
+}
+
+/* Navbar */
+.app-navbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f48c06, #e85d04);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 10px rgba(232, 93, 4, 0.25);
+}
+
+.brand-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  color: var(--brand-dark);
+}
+
+.brand-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.app-navbar .nav-link {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #475569;
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link.active {
+  color: var(--brand-primary);
+  background-color: var(--brand-primary-soft);
+}
+
+/* KPI Cards */
+.kpi-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.15rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.kpi-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--brand-dark);
+}
+
+.kpi-subtext {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.kpi-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.kpi-icon-primary {
+  background-color: var(--brand-primary-soft);
+  color: var(--brand-primary);
+}
+
+.kpi-icon-success {
+  background-color: var(--success-soft);
+  color: #15803d;
+}
+
+.kpi-icon-warning {
+  background-color: var(--warning-soft);
+  color: #b45309;
+}
+
+.kpi-icon-info {
+  background-color: var(--info-soft);
+  color: #0369a1;
+}
+
+/* Promotional Combo Banner */
+.promo-banner {
+  background: linear-gradient(125deg, #1e293b 0%, #334155 55%, #9a3412 100%);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Food Menu Cards */
+.menu-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.menu-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+}
+
+.menu-card.out-of-stock {
+  opacity: 0.78;
+}
+
+.menu-img-wrapper {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+  background-color: #f1f5f9;
+}
+
+.menu-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.menu-card:hover .menu-img-wrapper img {
+  transform: scale(1.05);
+}
+
+.veg-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #15803d;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.veg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #16a34a;
+  display: inline-block;
+}
+
+.stock-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* Sticky Billing Panel on Desktop */
+@media (min-width: 992px) {
+  .sticky-billing {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+/* Cart Items */
+.cart-item-row {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.75rem;
+  background-color: #ffffff;
+  transition: border-color 0.2s ease;
+}
+
+.cart-item-row:hover {
+  border-color: #cbd5e1;
+}
+
+.qty-control-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.qty-control-group button {
+  border: none;
+  background: transparent;
+  padding: 0.2rem 0.55rem;
+  font-weight: 700;
+  color: var(--brand-dark);
+  transition: background-color 0.15s ease;
+}
+
+.qty-control-group button:hover:not(:disabled) {
+  background-color: #e2e8f0;
+}
+
+.qty-control-group button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.qty-control-group span {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.combo-box {
+  background-color: #fffbeb;
+  border: 1px dashed #f59e0b;
+}
+
+.billing-summary {
+  background-color: #f8fafc;
+  border: 1px solid var(--border-color);
+}
+
+/* Sales Report */
+.report-stat {
+  background-color: #f8fafc;
+  border: 1px solid var(--border-color);
+}
+
+.top-seller-pill {
+  background-color: var(--brand-primary-soft);
+  border: 1px solid #fed7aa;
+}
+
+/* Receipt Styling */
+.receipt-box {
+  border: 1px dashed #94a3b8;
+  border-radius: 12px;
+  padding: 1.25rem;
+  background-color: #ffffff;
+}
+
+.receipt-divider {
+  border-top: 1px dashed #cbd5e1;
+  margin: 0.85rem 0;
+}
+
+/* Responsive Adjustments for 375px Mobile */
+@media (max-width: 575.98px) {
+  .kpi-card {
+    padding: 0.85rem;
+  }
+
+  .kpi-label {
+    font-size: 0.68rem;
+  }
+
+  .kpi-value {
+    font-size: 1.15rem;
+  }
+
+  .kpi-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 0.95rem;
+  }
+
+  .menu-img-wrapper {
+    height: 165px;
+  }
+
+  .card-body {
+    padding: 1rem !important;
+  }
+}
+
+/* Print Styles for Clean Receipt Printing */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print,
+  .modal-backdrop {
+    display: none !important;
+  }
+
+  .modal {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  .modal-dialog {
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .modal-content {
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  #printable-receipt {
+    padding: 0 !important;
+  }
+}
